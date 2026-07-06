@@ -19,14 +19,13 @@ final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
 
 final appDatabaseProvider = Provider<AppDatabase>((ref) => AppDatabase());
 
-final scanExportServiceProvider =
-    Provider<ScanExportService>((ref) => ScanExportService());
+final scanExportServiceProvider = Provider<ScanExportService>((ref) => ScanExportService());
 
-final tagHandlerRegistryProvider =
-    Provider<TagHandlerRegistry>((ref) => TagHandlerRegistry());
+final tagHandlerRegistryProvider = Provider<TagHandlerRegistry>((ref) => TagHandlerRegistry());
 
-final advancedHardwareProvider =
-    NotifierProvider<AdvancedHardwareNotifier, bool>(AdvancedHardwareNotifier.new);
+final advancedHardwareProvider = NotifierProvider<AdvancedHardwareNotifier, bool>(
+  AdvancedHardwareNotifier.new,
+);
 
 class AdvancedHardwareNotifier extends Notifier<bool> {
   static const _key = 'advanced_hardware';
@@ -46,8 +45,7 @@ class AdvancedHardwareNotifier extends Notifier<bool> {
   }
 }
 
-final scanSourceProvider =
-    NotifierProvider<ScanSourceNotifier, ScanSource>(ScanSourceNotifier.new);
+final scanSourceProvider = NotifierProvider<ScanSourceNotifier, ScanSource>(ScanSourceNotifier.new);
 
 class ScanSourceNotifier extends Notifier<ScanSource> {
   static const _key = 'scan_source';
@@ -56,10 +54,7 @@ class ScanSourceNotifier extends Notifier<ScanSource> {
   ScanSource build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     final raw = prefs.getString(_key);
-    return ScanSource.values.firstWhere(
-      (s) => s.name == raw,
-      orElse: () => ScanSource.phoneNfc,
-    );
+    return ScanSource.values.firstWhere((s) => s.name == raw, orElse: () => ScanSource.phoneNfc);
   }
 
   Future<void> set(ScanSource source) async {
@@ -68,8 +63,7 @@ class ScanSourceNotifier extends Notifier<ScanSource> {
   }
 }
 
-final expertModeProvider =
-    NotifierProvider<ExpertModeNotifier, bool>(ExpertModeNotifier.new);
+final expertModeProvider = NotifierProvider<ExpertModeNotifier, bool>(ExpertModeNotifier.new);
 
 class ExpertModeNotifier extends Notifier<bool> {
   static const _key = 'expert_mode';
@@ -86,8 +80,7 @@ class ExpertModeNotifier extends Notifier<bool> {
   }
 }
 
-final themeModeProvider =
-    NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   static const _key = 'theme_mode';
@@ -99,7 +92,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
     return switch (stored) {
       'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 
@@ -114,8 +107,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   }
 }
 
-final keyDictionaryProvider =
-    NotifierProvider<KeyDictionaryNotifier, List<List<int>>>(
+final keyDictionaryProvider = NotifierProvider<KeyDictionaryNotifier, List<List<int>>>(
   KeyDictionaryNotifier.new,
 );
 
@@ -131,7 +123,9 @@ class KeyDictionaryNotifier extends Notifier<List<List<int>>> {
 
   Future<void> setKeys(List<List<int>> keys) async {
     state = keys;
-    await ref.read(sharedPreferencesProvider).setStringList(
+    await ref
+        .read(sharedPreferencesProvider)
+        .setStringList(
           _key,
           keys.map((k) => k.map((b) => b.toRadixString(16).padLeft(2, '0')).join()).toList(),
         );
@@ -156,9 +150,7 @@ final nfcScannerServiceProvider = Provider<NfcScannerService>((ref) {
   final scanSource = ref.watch(scanSourceProvider);
   final chameleon = ref.watch(chameleonConnectionProvider);
 
-  if (advancedHardware &&
-      scanSource == ScanSource.chameleonUltra &&
-      chameleon.isConnected) {
+  if (advancedHardware && scanSource == ScanSource.chameleonUltra && chameleon.isConnected) {
     return ChameleonScannerService(
       transport: ref.watch(chameleonTransportProvider),
       keyDictionary: keys,
@@ -169,15 +161,10 @@ final nfcScannerServiceProvider = Provider<NfcScannerService>((ref) {
     return FakeNfcScannerService();
   }
 
-  return NfcManagerScannerService(
-    registry: registry,
-    expertMode: expertMode,
-    keyDictionary: keys,
-  );
+  return NfcManagerScannerService(registry: registry, expertMode: expertMode, keyDictionary: keys);
 });
 
-final scanSessionProvider =
-    NotifierProvider<ScanSessionNotifier, ScanSessionState>(
+final scanSessionProvider = NotifierProvider<ScanSessionNotifier, ScanSessionState>(
   ScanSessionNotifier.new,
 );
 
